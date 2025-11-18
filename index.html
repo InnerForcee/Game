@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>لعبة الأوراق المتشابهة</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background: linear-gradient(135deg, #ff9a9e, #fad0c4); margin: 0; padding: 0; }
+    h1 { margin-top: 20px; }
+    #startScreen { margin-top: 80px; }
+    .btn { padding: 12px 25px; background: #4caf50; color: #fff; border: none; border-radius: 10px; font-size: 20px; cursor: pointer; margin: 10px; transition: 0.3s; }
+    .btn:hover { background: #43a047; }
+    #game { width: 100%; max-width: 650px; margin: 20px auto; display: grid; gap: 12px; }
+    .card { width: 100%; aspect-ratio: 3/4; perspective: 1000px; }
+    .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s; }
+    .card.flipped .card-inner { transform: rotateY(180deg); }
+    .card-front, .card-back { position: absolute; width: 100%; height: 100%; border-radius: 12px; backface-visibility: hidden; display: flex; justify-content: center; align-items: center; font-size: 60px; }
+    .card-back { background-color: #ffcc66; border: 2px solid #f0a500; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+    .card-front { transform: rotateY(180deg); background: #fff; border: 2px solid #ddd; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+<h1>لعبة الأوراق المتشابهة</h1>
+<p>عمل الطالبة: نوف ناجي الحربي</p>
+<div id="startScreen">
+  <h2>اختر المرحلة</h2>
+  <button class="btn" onclick="startGame(1)">المرحلة الأولى (سهلة)</button>
+  <button class="btn" onclick="startGame(2)">المرحلة الثانية (صعبة)</button>
+</div>
+<div id="game" style="display:none;"></div>
+<script>
+const game = document.getElementById("game");
+const startScreen = document.getElementById("startScreen");
+const imagesLevel1 = ['🍎','🍎','🍌','🍌','🍓','🍓','🍊','🍊'];
+const imagesLevel2 = [...imagesLevel1,'🍇','🍇','🍒','🍒'];
+let flipped = [];
+function shuffle(arr) {
+  let currentIndex = arr.length, randomIndex;
+  while (currentIndex != 0) {
+    randomIndex = Math.floor(Math.random() * currentIndex);
+    currentIndex--;
+    [arr[currentIndex], arr[randomIndex]] = [arr[randomIndex], arr[currentIndex]];
+  }
+  return arr;
+}
+function startGame(level) {
+  startScreen.style.display = "none";
+  game.style.display = "grid";
+  game.innerHTML = "";
+  let selected = level === 1 ? imagesLevel1 : imagesLevel2;
+  selected = shuffle([...selected]);
+  const gridSize = level === 1 ? 4 : 6;
+  game.style.gridTemplateColumns = `repeat(${gridSize / 2}, 1fr)`;
+  flipped = [];
+  selected.forEach((emoji) => {
+    const card = document.createElement("div");
+    card.classList.add("card");
+    const inner = document.createElement("div");
+    inner.classList.add("card-inner");
+    const front = document.createElement("div");
+    front.classList.add("card-front");
+    front.textContent = emoji;
+    const back = document.createElement("div");
+    back.classList.add("card-back");
+    inner.appendChild(front);
+    inner.appendChild(back);
+    card.appendChild(inner);
+    card.addEventListener("click", () => {
+      if (card.classList.contains("flipped") || flipped.length === 2) return;
+      card.classList.add("flipped");
+      flipped.push(card);
+      if (flipped.length === 2) {
+        setTimeout(() => {
+          if (flipped[0].textContent !== flipped[1].textContent) {
+            flipped.forEach(c => c.classList.remove("flipped"));
+          }
+          flipped = [];
+        }, 700);
+      }
+    });
+    game.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>
